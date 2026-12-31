@@ -2,12 +2,16 @@
 
 /**
  * Panel de administración del atr-loader.
- * No contiene secretos: pide contraseña + código 2FA y habla con el Worker.
- * La URL y el token se guardan solo en sessionStorage del navegador.
+ * No contiene secretos: pide correo + contraseña (y código 2FA si ya está
+ * activado) y habla con el Worker. El token se guarda solo en sessionStorage.
+ * El 2FA se activa dentro del panel: hasta entonces no deja tocar nada.
  */
 
+// URL del Worker (no es secreta: es inútil sin credenciales válidas).
+const DEFAULT_BASE_URL = "https://atr-loader.anhuarruiz.workers.dev";
+
 const state = {
-  baseUrl: sessionStorage.getItem("atr.baseUrl") || "",
+  baseUrl: DEFAULT_BASE_URL,
   token: sessionStorage.getItem("atr.token") || "",
   licenses: [],
 };
@@ -33,6 +37,10 @@ async function api(path, { method = "GET", body } = {}) {
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     if (res.status === 401) logout();
+    // El backend exige activar el 2FA antes de tocar nada.
+    if (res.status === 403 && data.needEnroll) {
+      showEnroll();
+    }
     throw new Error(data.error || "Error " + res.status);
   }
   return data;
@@ -41,27 +49,43 @@ async function api(path, { method = "GET", body } = {}) {
 /* ----------------------------- Login ----------------------------- */
 
 async function login() {
-  const baseUrl = $("#baseUrl").value.trim();
+  const email = $("#email").value.trim();
   const password = $("#password").value;
   const code = $("#code").value.trim();
   $("#loginError").hidden = true;
-  if (!baseUrl || !password) return showLoginError("Rellena la URL y la contraseña.");
+  if (!email || !password) return showLoginError("Escribe tu correo y tu contraseña.");
   try {
-    const res = await fetch(join(baseUrl, "/admin/login"), {
+    const res = await fetch(join(state.baseUrl, "/admin/login"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password, code }),
+      body: JSON.stringify({ email, password, code }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return showLoginError(data.error || "No se pudo iniciar sesión.");
-    state.baseUrl = baseUrl;
     state.token = data.token;
-    sessionStorage.setItem("atr.baseUrl", baseUrl);
     sessionStorage.setItem("atr.token", data.token);
-    enterApp();
+    $("#password").value = "";
+    $("#code").value = "";
+    await routeAfterAuth();
   } catch (e) {
-    showLoginError("No se pudo contactar el Worker. Revisa la URL.");
+    showLoginError("No se pudo contactar el Worker. Inténtalo de nuevo.");
   }
+}
+
+/** Decide, tras un login válido, si entrar al panel o forzar activar 2FA. */
+async function routeAfterAuth() {
+  let st;
+  try {
+    st = await api("/admin/2fa/status");
+  } catch (e) {
+    return; // api() ya gestionó 401/403
+  }
+  if (!st.enrolled) return showEnroll();
+  if (!st.verified) {
+    logout();
+    return showLoginError("Introduce el código de tu autenticador.");
+  }
+  enterApp();
 }
 
 function showLoginError(msg) {
@@ -74,14 +98,61 @@ function logout() {
   state.token = "";
   sessionStorage.removeItem("atr.token");
   $("#app").hidden = true;
+  $("#enroll").hidden = true;
   $("#login").hidden = false;
 }
 
 function enterApp() {
   $("#login").hidden = true;
+  $("#enroll").hidden = true;
   $("#app").hidden = false;
-  $("#baseUrl").value = state.baseUrl;
   switchTab("dashboard");
+}
+
+/* --------------------------- Activar 2FA ------------------------- */
+
+async function showEnroll() {
+  $("#login").hidden = true;
+  $("#app").hidden = true;
+  $("#enroll").hidden = false;
+  $("#enrollError").hidden = true;
+  $("#enrollSecret").textContent = "Generando…";
+  try {
+    const s = await api("/admin/2fa/setup", { method: "POST" });
+    $("#enrollSecret").textContent = groupKey(s.secret);
+    state.enrollSecret = s.secret;
+  } catch (e) {
+    $("#enrollSecret").textContent = "————";
+    showEnrollError(e.message);
+  }
+}
+
+async function enroll() {
+  const code = $("#enrollCode").value.trim();
+  $("#enrollError").hidden = true;
+  if (!/^\d{6}$/.test(code)) return showEnrollError("Escribe los 6 dígitos del código.");
+  try {
+    const r = await api("/admin/2fa/enable", { method: "POST", body: { code } });
+    if (r.token) {
+      state.token = r.token;
+      sessionStorage.setItem("atr.token", r.token);
+    }
+    $("#enrollCode").value = "";
+    enterApp();
+  } catch (e) {
+    showEnrollError(e.message);
+  }
+}
+
+function showEnrollError(msg) {
+  const el = $("#enrollError");
+  el.textContent = msg;
+  el.hidden = false;
+}
+
+/** Agrupa la clave base32 en bloques de 4 para que sea fácil de leer. */
+function groupKey(s) {
+  return String(s || "").replace(/(.{4})/g, "$1 ").trim();
 }
 
 /* ------------------------------ Tabs ----------------------------- */
@@ -339,8 +410,20 @@ function toast(msg, isError = false) {
 /* ------------------------------ Init ----------------------------- */
 
 $("#loginBtn").onclick = login;
+$("#email").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
 $("#password").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
 $("#code").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+$("#enrollBtn").onclick = enroll;
+$("#enrollCode").addEventListener("keydown", (e) => { if (e.key === "Enter") enroll(); });
+$("#enrollLogout").onclick = logout;
+$("#copySecretBtn").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(state.enrollSecret || "");
+    toast("Clave copiada.");
+  } catch {
+    toast("Copia la clave manualmente.", true);
+  }
+};
 $("#logoutBtn").onclick = logout;
 $("#createLicenseBtn").onclick = createLicense;
 $("#newLabel").addEventListener("keydown", (e) => { if (e.key === "Enter") createLicense(); });
@@ -350,4 +433,5 @@ $("#menuBtn").onclick = openMenu;
 $("#backdrop").onclick = closeMenu;
 $$(".nav__item").forEach((t) => (t.onclick = () => switchTab(t.dataset.tab)));
 
-if (state.baseUrl && state.token) enterApp();
+// Si ya hay token guardado, se decide entre entrar o pedir activar el 2FA.
+if (state.token) routeAfterAuth();

@@ -121,6 +121,24 @@ input:focus, .search:focus {
 }
 .error { color: var(--danger); font-weight: 600; text-align: center; margin: 14px 0 0; font-size: 13.5px; }
 
+/* --------------------------- Activar 2FA ---------------------------- */
+.login-card--wide { max-width: 460px; }
+.enroll-steps {
+  margin: 4px 0 20px; padding-left: 20px; color: var(--sage);
+  font-size: 13.5px; line-height: 1.7;
+}
+.enroll-steps b { color: var(--cream); font-weight: 700; }
+.enroll-key {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 20px;
+}
+.enroll-key code {
+  flex: 1; font-family: var(--body); font-weight: 700; font-size: 16px;
+  letter-spacing: 1.5px; color: var(--beige); word-break: break-all;
+  background: rgba(0, 0, 0, 0.26); border: 1.5px solid var(--line);
+  border-radius: var(--r-btn); padding: 12px 14px; text-align: center;
+}
+#enrollLogout { margin-top: 10px; }
+
 /* ------------------------------- App -------------------------------- */
 .app { display: flex; min-height: 100vh; gap: 22px; padding: 22px; }
 

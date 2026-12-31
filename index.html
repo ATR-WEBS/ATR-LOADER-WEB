@@ -18,21 +18,51 @@
       <p class="muted login-sub">Panel de administración</p>
 
       <label class="field">
-        <span>URL del Worker</span>
-        <input id="baseUrl" type="url" placeholder="https://atr-loader.tu-sub.workers.dev" autocomplete="off" />
+        <span>Correo</span>
+        <input id="email" type="email" placeholder="tucorreo@ejemplo.com" autocomplete="username" />
       </label>
       <label class="field">
         <span>Contraseña</span>
         <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
       </label>
       <label class="field">
-        <span>Código 2FA (Google Authenticator)</span>
+        <span>Código 2FA <small class="muted">(solo si ya lo activaste)</small></span>
         <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
                placeholder="123456" autocomplete="one-time-code" />
       </label>
 
       <button id="loginBtn" class="btn btn--gold btn--block">Entrar</button>
       <p id="loginError" class="error" hidden></p>
+    </div>
+  </section>
+
+  <!-- ================= ACTIVAR 2FA ================= -->
+  <section id="enroll" class="login" hidden>
+    <div class="glass login-card login-card--wide">
+      <div class="brand brand--big">ATR<span>LOADER</span></div>
+      <p class="muted login-sub">Activa la verificación en dos pasos para continuar</p>
+
+      <ol class="enroll-steps">
+        <li>Abre <b>Google Authenticator</b> en tu teléfono.</li>
+        <li>Toca <b>+</b> → <b>Introducir clave de configuración</b>.</li>
+        <li>Nombre de cuenta: tu correo. Tipo: <b>Basado en tiempo</b>.</li>
+        <li>Pega esta clave y escribe abajo el código de 6 dígitos.</li>
+      </ol>
+
+      <div class="enroll-key">
+        <code id="enrollSecret">————</code>
+        <button id="copySecretBtn" class="btn btn--ghost btn--sm" type="button">Copiar</button>
+      </div>
+
+      <label class="field">
+        <span>Código de 6 dígitos</span>
+        <input id="enrollCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+               placeholder="123456" autocomplete="one-time-code" />
+      </label>
+
+      <button id="enrollBtn" class="btn btn--gold btn--block">Activar y entrar</button>
+      <button id="enrollLogout" class="btn btn--ghost btn--block" type="button">Salir</button>
+      <p id="enrollError" class="error" hidden></p>
     </div>
   </section>
 
