@@ -97,6 +97,7 @@ function showLoginError(msg) {
 function logout() {
   state.token = "";
   sessionStorage.removeItem("atr.token");
+  if (typeof stopEnrollTimer === "function") stopEnrollTimer();
   $("#app").hidden = true;
   $("#enroll").hidden = true;
   $("#login").hidden = false;
@@ -111,20 +112,65 @@ function enterApp() {
 
 /* --------------------------- Activar 2FA ------------------------- */
 
+const ENROLL_TIMEOUT_MS = 60 * 1000; // 1 minuto para activar o te saca
+let enrollTimer = null;
+let enrollDeadline = 0;
+
 async function showEnroll() {
   $("#login").hidden = true;
   $("#app").hidden = true;
   $("#enroll").hidden = false;
   $("#enrollError").hidden = true;
   $("#enrollSecret").textContent = "Generando…";
+  $("#qr").innerHTML = "";
   try {
     const s = await api("/admin/2fa/setup", { method: "POST" });
     $("#enrollSecret").textContent = groupKey(s.secret);
     state.enrollSecret = s.secret;
+    renderQr(s.otpauth);
+    startEnrollTimer();
   } catch (e) {
     $("#enrollSecret").textContent = "————";
     showEnrollError(e.message);
   }
+}
+
+/** Dibuja el QR en el propio navegador (la clave nunca sale de tu equipo). */
+function renderQr(otpauth) {
+  const box = $("#qr");
+  box.innerHTML = "";
+  if (!otpauth || typeof QRCode === "undefined") return;
+  new QRCode(box, {
+    text: otpauth,
+    width: 188,
+    height: 188,
+    colorDark: "#0c1b16",
+    colorLight: "#f6f3ec",
+    correctLevel: QRCode.CorrectLevel.M,
+  });
+}
+
+/** Cuenta atrás de 1 minuto: si no activa el 2FA a tiempo, cierra sesión. */
+function startEnrollTimer() {
+  stopEnrollTimer();
+  enrollDeadline = Date.now() + ENROLL_TIMEOUT_MS;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((enrollDeadline - Date.now()) / 1000));
+    $("#enrollTimer").textContent =
+      `Tienes ${left}s para activarlo o se cerrará la sesión.`;
+    if (left <= 0) {
+      stopEnrollTimer();
+      logout();
+      toast("Se agotó el minuto. Vuelve a iniciar sesión.", true);
+    }
+  };
+  tick();
+  enrollTimer = setInterval(tick, 1000);
+}
+
+function stopEnrollTimer() {
+  if (enrollTimer) clearInterval(enrollTimer);
+  enrollTimer = null;
 }
 
 async function enroll() {
@@ -137,6 +183,7 @@ async function enroll() {
       state.token = r.token;
       sessionStorage.setItem("atr.token", r.token);
     }
+    stopEnrollTimer();
     $("#enrollCode").value = "";
     enterApp();
   } catch (e) {

@@ -138,6 +138,17 @@ input:focus, .search:focus {
   border-radius: var(--r-btn); padding: 12px 14px; text-align: center;
 }
 #enrollLogout { margin-top: 10px; }
+.enroll-qr {
+  display: flex; justify-content: center; margin: 4px 0 18px;
+}
+.enroll-qr img, .enroll-qr canvas {
+  padding: 12px; background: #f6f3ec; border: 1.5px solid var(--line);
+  border-radius: var(--r-btn); box-shadow: 2px 3px 0 var(--ink);
+}
+.enroll-timer {
+  text-align: center; color: var(--warn); font-weight: 600;
+  font-size: 13px; margin: 4px 0 12px; min-height: 18px;
+}
 
 /* ------------------------------- App -------------------------------- */
 .app { display: flex; min-height: 100vh; gap: 22px; padding: 22px; }

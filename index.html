@@ -44,15 +44,19 @@
 
       <ol class="enroll-steps">
         <li>Abre <b>Google Authenticator</b> en tu teléfono.</li>
-        <li>Toca <b>+</b> → <b>Introducir clave de configuración</b>.</li>
-        <li>Nombre de cuenta: tu correo. Tipo: <b>Basado en tiempo</b>.</li>
-        <li>Pega esta clave y escribe abajo el código de 6 dígitos.</li>
+        <li>Toca <b>+</b> → <b>Escanear código QR</b> y apunta al de abajo.</li>
+        <li>(O usa <b>Introducir clave de configuración</b> y pega la clave.)</li>
+        <li>Escribe aquí el código de 6 dígitos que aparece en la app.</li>
       </ol>
+
+      <div id="qr" class="enroll-qr"></div>
 
       <div class="enroll-key">
         <code id="enrollSecret">————</code>
         <button id="copySecretBtn" class="btn btn--ghost btn--sm" type="button">Copiar</button>
       </div>
+
+      <p id="enrollTimer" class="enroll-timer"></p>
 
       <label class="field">
         <span>Código de 6 dígitos</span>
@@ -184,6 +188,7 @@
   </div>
 
   <div id="toast" class="toast" hidden></div>
+  <script src="qrcode.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
