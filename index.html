@@ -4,98 +4,154 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ATR Loader — Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Pantalla de inicio de sesión -->
+
+  <!-- ===================== LOGIN ===================== -->
   <section id="login" class="login">
-    <div class="login-card">
-      <h1 class="brand">ATR <span>LOADER</span></h1>
-      <p class="subtitle">Panel de administración</p>
-      <label>
-        URL del Worker
+    <div class="glass login-card">
+      <div class="brand brand--big">ATR<span>LOADER</span></div>
+      <p class="muted login-sub">Panel de administración</p>
+
+      <label class="field">
+        <span>URL del Worker</span>
         <input id="baseUrl" type="url" placeholder="https://atr-loader.tu-sub.workers.dev" autocomplete="off" />
       </label>
-      <label>
-        Contraseña
+      <label class="field">
+        <span>Contraseña</span>
         <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
       </label>
-      <label>
-        Código 2FA (Google Authenticator)
+      <label class="field">
+        <span>Código 2FA (Google Authenticator)</span>
         <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
                placeholder="123456" autocomplete="one-time-code" />
       </label>
-      <button id="loginBtn" class="btn primary">Entrar</button>
+
+      <button id="loginBtn" class="btn btn--gold btn--block">Entrar</button>
       <p id="loginError" class="error" hidden></p>
     </div>
   </section>
 
-  <!-- Panel -->
+  <!-- ====================== APP ====================== -->
   <section id="app" class="app" hidden>
-    <header class="topbar">
-      <h1 class="brand small">ATR <span>LOADER</span></h1>
-      <nav class="tabs">
-        <button class="tab active" data-tab="licenses">Licencias</button>
-        <button class="tab" data-tab="modules">Módulos</button>
-        <button class="tab" data-tab="events">Eventos</button>
+    <!-- Barra lateral -->
+    <aside class="sidebar glass">
+      <div class="brand">ATR<span>LOADER</span></div>
+      <nav class="nav">
+        <button class="nav__item active" data-tab="dashboard"><i>◆</i> Resumen</button>
+        <button class="nav__item" data-tab="licenses"><i>🔑</i> Licencias</button>
+        <button class="nav__item" data-tab="modules"><i>🧩</i> Módulos</button>
+        <button class="nav__item" data-tab="events"><i>📜</i> Eventos</button>
       </nav>
-      <button id="logoutBtn" class="btn ghost">Salir</button>
-    </header>
+      <button id="logoutBtn" class="btn btn--ghost btn--block sidebar__logout">Salir</button>
+    </aside>
 
+    <!-- Contenido -->
     <main class="content">
-      <!-- Licencias -->
-      <div id="tab-licenses" class="panel">
-        <div class="panel-head">
-          <h2>Licencias</h2>
-          <div class="new-license">
-            <input id="newLabel" type="text" placeholder="Nombre del servidor (ej. Survival)" />
-            <button id="createLicenseBtn" class="btn primary">Crear clave</button>
+      <!-- Encabezado móvil -->
+      <header class="mobilebar glass">
+        <div class="brand brand--sm">ATR<span>LOADER</span></div>
+        <button id="menuBtn" class="btn btn--ghost btn--icon">☰</button>
+      </header>
+
+      <!-- RESUMEN -->
+      <div id="tab-dashboard" class="view">
+        <h2 class="view__title">Resumen</h2>
+        <div class="stats">
+          <div class="glass stat">
+            <span class="stat__label">Licencias activas</span>
+            <span class="stat__value" id="stat-active">—</span>
+            <span class="stat__sub" id="stat-total">de 0 en total</span>
+          </div>
+          <div class="glass stat">
+            <span class="stat__label">Módulos activos</span>
+            <span class="stat__value" id="stat-modules">—</span>
+            <span class="stat__sub" id="stat-modules-total">de 0 publicados</span>
+          </div>
+          <div class="glass stat">
+            <span class="stat__label">Eventos (recientes)</span>
+            <span class="stat__value" id="stat-events">—</span>
+            <span class="stat__sub">últimos registros</span>
           </div>
         </div>
-        <div class="table-wrap">
-          <table id="licensesTable">
-            <thead>
-              <tr>
-                <th>Clave</th><th>Nombre</th><th>IP fijada</th>
-                <th>Estado</th><th>Último uso</th><th>Acciones</th>
-              </tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+
+        <div class="glass card">
+          <div class="card__head"><h3>Actividad reciente</h3></div>
+          <div class="table-wrap">
+            <table id="recentTable">
+              <thead><tr><th>Fecha</th><th>Clave</th><th>IP</th><th>Resultado</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
       </div>
 
-      <!-- Módulos -->
-      <div id="tab-modules" class="panel" hidden>
-        <div class="panel-head"><h2>Módulos</h2></div>
-        <div class="table-wrap">
-          <table id="modulesTable">
-            <thead>
-              <tr><th>Nombre</th><th>Versión</th><th>Objeto (R2)</th><th>Estado</th><th>Acciones</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+      <!-- LICENCIAS -->
+      <div id="tab-licenses" class="view" hidden>
+        <h2 class="view__title">Licencias</h2>
+        <div class="glass card">
+          <div class="card__head card__head--tools">
+            <input id="searchLicenses" class="search" type="search" placeholder="🔍 Buscar por nombre, clave o IP…" />
+            <div class="new-license">
+              <input id="newLabel" type="text" placeholder="Nombre (ej. Survival)" />
+              <button id="createLicenseBtn" class="btn btn--gold">Crear clave</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="licensesTable">
+              <thead>
+                <tr><th>Clave</th><th>Nombre</th><th>IP fijada</th><th>Estado</th><th>Último uso</th><th></th></tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
-        <p class="hint">Para publicar o actualizar un módulo se usa el empaquetador (CLI). Aquí puedes activar o desactivar los ya publicados.</p>
       </div>
 
-      <!-- Eventos -->
-      <div id="tab-events" class="panel" hidden>
-        <div class="panel-head">
-          <h2>Eventos de validación</h2>
-          <button id="refreshEventsBtn" class="btn ghost">Actualizar</button>
-        </div>
-        <div class="table-wrap">
-          <table id="eventsTable">
-            <thead>
-              <tr><th>Fecha</th><th>Clave</th><th>IP</th><th>Resultado</th><th>Detalle</th></tr>
-            </thead>
-            <tbody></tbody>
-          </table>
+      <!-- MÓDULOS -->
+      <div id="tab-modules" class="view" hidden>
+        <h2 class="view__title">Módulos</h2>
+        <div id="modulesGrid" class="modules-grid"></div>
+        <p class="muted hint">Para publicar o actualizar un módulo se usa el empaquetador (lo hace Claude). Aquí puedes activar o desactivar los ya publicados.</p>
+      </div>
+
+      <!-- EVENTOS -->
+      <div id="tab-events" class="view" hidden>
+        <h2 class="view__title">Eventos de validación</h2>
+        <div class="glass card">
+          <div class="card__head card__head--tools">
+            <span class="muted">Últimos 100 registros</span>
+            <button id="refreshEventsBtn" class="btn btn--ghost">↻ Actualizar</button>
+          </div>
+          <div class="table-wrap">
+            <table id="eventsTable">
+              <thead><tr><th>Fecha</th><th>Clave</th><th>IP</th><th>Resultado</th><th>Detalle</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </main>
   </section>
+
+  <!-- Backdrop para cerrar menú móvil -->
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <!-- Modal de confirmación -->
+  <div id="modal" class="modal" hidden>
+    <div class="glass modal__card">
+      <h3 id="modalTitle">¿Seguro?</h3>
+      <p id="modalBody" class="muted"></p>
+      <div class="modal__actions">
+        <button id="modalCancel" class="btn btn--ghost">Cancelar</button>
+        <button id="modalOk" class="btn btn--danger">Confirmar</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" hidden></div>
   <script src="app.js"></script>
