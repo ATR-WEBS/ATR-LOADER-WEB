@@ -112,7 +112,7 @@ function enterApp() {
 
 /* --------------------------- Activar 2FA ------------------------- */
 
-const ENROLL_TIMEOUT_MS = 60 * 1000; // 1 minuto para activar o te saca
+const ENROLL_TIMEOUT_MS = 3 * 60 * 1000; // 3 min para activar (da tiempo a escanear) o te saca
 let enrollTimer = null;
 let enrollDeadline = 0;
 
@@ -156,12 +156,14 @@ function startEnrollTimer() {
   enrollDeadline = Date.now() + ENROLL_TIMEOUT_MS;
   const tick = () => {
     const left = Math.max(0, Math.ceil((enrollDeadline - Date.now()) / 1000));
+    const mm = Math.floor(left / 60);
+    const ss = String(left % 60).padStart(2, "0");
     $("#enrollTimer").textContent =
-      `Tienes ${left}s para activarlo o se cerrará la sesión.`;
+      `Tienes ${mm}:${ss} para activarlo o se cerrará la sesión.`;
     if (left <= 0) {
       stopEnrollTimer();
       logout();
-      toast("Se agotó el minuto. Vuelve a iniciar sesión.", true);
+      toast("Se agotó el tiempo. Vuelve a iniciar sesión.", true);
     }
   };
   tick();
