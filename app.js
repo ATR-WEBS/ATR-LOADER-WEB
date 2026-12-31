@@ -43,6 +43,7 @@ async function api(path, { method = "GET", body } = {}) {
 async function login() {
   const baseUrl = $("#baseUrl").value.trim();
   const password = $("#password").value;
+  const code = $("#code").value.trim();
   const errEl = $("#loginError");
   errEl.hidden = true;
   if (!baseUrl || !password) {
@@ -52,7 +53,7 @@ async function login() {
     const res = await fetch(join(baseUrl, "/admin/login"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ password, code }),
     });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
@@ -266,6 +267,7 @@ function toast(msg, isError = false) {
 
 $("#loginBtn").onclick = login;
 $("#password").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
+$("#code").addEventListener("keydown", (e) => { if (e.key === "Enter") login(); });
 $("#logoutBtn").onclick = logout;
 $("#createLicenseBtn").onclick = createLicense;
 $("#newLabel").addEventListener("keydown", (e) => { if (e.key === "Enter") createLicense(); });

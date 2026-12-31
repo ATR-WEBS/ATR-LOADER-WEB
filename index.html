@@ -20,6 +20,11 @@
         Contraseña
         <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
       </label>
+      <label>
+        Código 2FA (Google Authenticator)
+        <input id="code" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="6"
+               placeholder="123456" autocomplete="one-time-code" />
+      </label>
       <button id="loginBtn" class="btn primary">Entrar</button>
       <p id="loginError" class="error" hidden></p>
     </div>
