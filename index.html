@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ATR Loader — Panel</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Pantalla de inicio de sesión -->
+  <section id="login" class="login">
+    <div class="login-card">
+      <h1 class="brand">ATR <span>LOADER</span></h1>
+      <p class="subtitle">Panel de administración</p>
+      <label>
+        URL del Worker
+        <input id="baseUrl" type="url" placeholder="https://atr-loader.tu-sub.workers.dev" autocomplete="off" />
+      </label>
+      <label>
+        Contraseña
+        <input id="password" type="password" placeholder="••••••••" autocomplete="current-password" />
+      </label>
+      <button id="loginBtn" class="btn primary">Entrar</button>
+      <p id="loginError" class="error" hidden></p>
+    </div>
+  </section>
+
+  <!-- Panel -->
+  <section id="app" class="app" hidden>
+    <header class="topbar">
+      <h1 class="brand small">ATR <span>LOADER</span></h1>
+      <nav class="tabs">
+        <button class="tab active" data-tab="licenses">Licencias</button>
+        <button class="tab" data-tab="modules">Módulos</button>
+        <button class="tab" data-tab="events">Eventos</button>
+      </nav>
+      <button id="logoutBtn" class="btn ghost">Salir</button>
+    </header>
+
+    <main class="content">
+      <!-- Licencias -->
+      <div id="tab-licenses" class="panel">
+        <div class="panel-head">
+          <h2>Licencias</h2>
+          <div class="new-license">
+            <input id="newLabel" type="text" placeholder="Nombre del servidor (ej. Survival)" />
+            <button id="createLicenseBtn" class="btn primary">Crear clave</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="licensesTable">
+            <thead>
+              <tr>
+                <th>Clave</th><th>Nombre</th><th>IP fijada</th>
+                <th>Estado</th><th>Último uso</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Módulos -->
+      <div id="tab-modules" class="panel" hidden>
+        <div class="panel-head"><h2>Módulos</h2></div>
+        <div class="table-wrap">
+          <table id="modulesTable">
+            <thead>
+              <tr><th>Nombre</th><th>Versión</th><th>Objeto (R2)</th><th>Estado</th><th>Acciones</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="hint">Para publicar o actualizar un módulo se usa el empaquetador (CLI). Aquí puedes activar o desactivar los ya publicados.</p>
+      </div>
+
+      <!-- Eventos -->
+      <div id="tab-events" class="panel" hidden>
+        <div class="panel-head">
+          <h2>Eventos de validación</h2>
+          <button id="refreshEventsBtn" class="btn ghost">Actualizar</button>
+        </div>
+        <div class="table-wrap">
+          <table id="eventsTable">
+            <thead>
+              <tr><th>Fecha</th><th>Clave</th><th>IP</th><th>Resultado</th><th>Detalle</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

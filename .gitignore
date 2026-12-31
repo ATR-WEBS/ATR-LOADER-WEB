@@ -1,0 +1,8 @@
+# Este panel es estático y no tiene secretos.
+.DS_Store
+*.log
+node_modules/
+.vscode/
+
+# Estado local de wrangler (al servir con `wrangler pages dev`).
+.wrangler/
