@@ -26,6 +26,9 @@
 
 * { box-sizing: border-box; }
 
+/* El atributo [hidden] siempre debe ocultar, aunque la clase defina display. */
+[hidden] { display: none !important; }
+
 body {
   margin: 0;
   min-height: 100vh;
